@@ -1,10 +1,3 @@
-const STEPS = [
-  { key: "pending",      label: "Queued",      icon: "○" },
-  { key: "transcribing", label: "Transcribing", icon: "◎" },
-  { key: "summarizing",  label: "Summarizing",  icon: "◎" },
-  { key: "done",         label: "Complete",     icon: "●" },
-];
-
 export default function ProgressBar({ status }) {
   const getProgress = () => {
     switch (status) {

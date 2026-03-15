@@ -12,19 +12,40 @@ export default function App() {
   const [error, setError] = useState(null);
   const [fileName, setFileName] = useState(null);
 
+  // Debug stage changes
+  console.log("STAGE:", stage);
+
   const handleUpload = async (file) => {
-    setStage("uploading");
+    console.log("Upload started for file:", file.name);
+    
+    // Force immediate state update
+    console.log("About to set stage to processing");
+    setStage("processing");
+    
+    // Add a small delay to ensure React updates
+    await new Promise(resolve => setTimeout(resolve, 10));
+    
+    console.log("Stage set to processing, current stage:", stage);
+    
     setError(null);
     setResult(null);
     setFileName(file.name);
+    setStatus("transcribing");
+    
     try {
+      console.log("Calling upload API...");
       const { job_id } = await uploadMeeting(file);
-      setStage("processing");
-      setStatus("transcribing");
+      console.log("Upload successful, job_id:", job_id);
+      
+      console.log("Starting polling...");
       const finalResult = await pollUntilDone(job_id, setStatus);
+      console.log("Processing complete:", finalResult);
+      console.log("Setting result and stage to done");
       setResult(finalResult);
       setStage("done");
+      console.log("Stage should now be 'done'");
     } catch (err) {
+      console.error("Upload failed:", err);
       setError(err.message || "Upload failed");
       setStage("error");
     }
@@ -84,10 +105,9 @@ export default function App() {
 
       {/* Main Content */}
       <main style={{ padding: "32px", maxWidth: "1200px", margin: "0 auto" }}>
-        {stage === "idle" && <UploadForm onUpload={handleUpload} loading={false} />}
-        {stage === "uploading" && <UploadForm onUpload={handleUpload} loading={true} />}
+        {stage === "idle" && <UploadForm key="upload-form" onUpload={handleUpload} />}
         {stage === "processing" && <ProgressBar status={status} />}
-        {stage === "done" && <ResultCard result={result} fileName={fileName} />}
+        {(stage === "done" || (result && stage !== "error")) && <ResultCard result={result} fileName={fileName} />}
         {stage === "error" && (
           <div style={{
             background: "var(--bg-surface)",

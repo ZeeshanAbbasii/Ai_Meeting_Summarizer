@@ -107,21 +107,21 @@ ai-meeting-summarizer/
 
 ## Portfolio Highlights
 
-✅ **Real Engineering Team Meeting**: Successfully processed actual meeting audio with:
+**Real Engineering Team Meeting**: Successfully processed actual meeting audio with:
 - Accurate transcription (Whisper)
 - Extracted decisions ("Alan welcomed as acting manager")
 - Action items with owners/deadlines
 - Key topics identification
 - Professional dark theme UI
 
-✅ **Technical Excellence**:
+**Technical Excellence**:
 - Robust error handling and JSON parsing
 - Async background task processing
 - CORS configuration for development
 - Database persistence with job tracking
 - Modern React frontend with Vite
 
-✅ **Production-Ready Features**:
+**Production-Ready Features**:
 - Input validation and sanitization
 - Comprehensive error handling
 - Scalable architecture

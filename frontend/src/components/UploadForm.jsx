@@ -35,7 +35,8 @@ export default function UploadForm({ onUpload, loading }) {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.stopPropagation(); // Prevent event bubbling to parent
     if (file && !loading) {
       onUpload(file);
     }
@@ -44,16 +45,17 @@ export default function UploadForm({ onUpload, loading }) {
   return (
     <div style={{ maxWidth: "600px", margin: "0 auto" }}>
       <div
-        className={`glass-card ${dragActive ? "active" : ""}`}
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
-        onDrop={handleDrop}
+        className={`glass-card ${dragActive ? "active" : ""} ${loading ? "loading" : ""}`}
         style={{
           padding: "48px",
           textAlign: "center",
           cursor: loading ? "not-allowed" : "pointer",
+          pointerEvents: loading ? "none" : "auto",
         }}
+        onDragEnter={loading ? null : handleDrag}
+        onDragLeave={loading ? null : handleDrag}
+        onDragOver={loading ? null : handleDrag}
+        onDrop={loading ? null : handleDrop}
         onClick={() => !loading && document.getElementById("file-input").click()}
       >
         <input
@@ -96,7 +98,7 @@ export default function UploadForm({ onUpload, loading }) {
           marginBottom: 8,
           fontFamily: "var(--font-display)",
         }}>
-          {file ? file.name : "Drop your meeting audio here"}
+          {loading ? "Uploading and analyzing..." : (file ? file.name : "Drop your meeting audio here")}
         </h3>
 
         <p style={{ 
@@ -105,9 +107,11 @@ export default function UploadForm({ onUpload, loading }) {
           fontFamily: "var(--font-mono)",
           marginBottom: 24,
         }}>
-          {file 
-            ? `${(file.size / 1024 / 1024).toFixed(2)} MB · ready to process` 
-            : "MP3, WAV, M4A, MP4 supported • Max 100MB"
+          {loading 
+            ? "Processing your audio file..." 
+            : (file 
+                ? `${(file.size / 1024 / 1024).toFixed(2)} MB · ready to process` 
+                : "or click to browse • MP3, WAV, M4A, MP4 supported")
           }
         </p>
 
@@ -149,13 +153,25 @@ export default function UploadForm({ onUpload, loading }) {
         </h4>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           {[
-            { icon: "📝", label: "Full transcript", desc: "Word-by-word with timestamps" },
-            { icon: "📋", label: "AI summary", desc: "Key points and insights" },
-            { icon: "✅", label: "Decisions", desc: "What was agreed upon" },
-            { icon: "🎯", label: "Action items", desc: "Tasks with owners & deadlines" },
+            { icon: "TXT", label: "Full transcript", desc: "Word-by-word with timestamps" },
+            { icon: "AI", label: "AI summary", desc: "Key points and insights" },
+            { icon: "✓", label: "Decisions", desc: "What was agreed upon" },
+            { icon: "→", label: "Action items", desc: "Tasks with owners & deadlines" },
           ].map(({ icon, label, desc }) => (
             <div key={label} style={{ display: "flex", gap: 12 }}>
-              <span style={{ fontSize: 20 }}>{icon}</span>
+              <span style={{ 
+                fontSize: 14, 
+                fontWeight: 600,
+                color: "var(--accent)",
+                fontFamily: "var(--font-mono)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 32,
+                height: 32,
+                background: "var(--accent-soft)",
+                borderRadius: 6
+              }}>{icon}</span>
               <div>
                 <div style={{ 
                   fontSize: 14, 
